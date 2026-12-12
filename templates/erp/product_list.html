@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Products & Inventory · Kakaji Milks ERP{% endblock %}
+{% block page_title %}Products & Inventory{% endblock %}
+{% block page_subtitle %}Raw materials, finished dairy goods, stock levels, and valuation{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Inventory Command</h1>
+    <p>Current stock value: <strong class="text-white">₹ {{ inventory_value|floatformat:2 }}</strong></p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn-glass" href="{% url 'stock_adjustment' %}"><i class="fa-solid fa-sliders"></i> Stock Adjustment</a>
+    <a class="btn-glass" href="{% url 'category_create' %}"><i class="fa-solid fa-layer-group"></i> Add Category</a>
+    <a class="btn-km btn-km-primary" href="{% url 'product_create' %}"><i class="fa-solid fa-plus"></i> Add Product</a>
+  </div>
+</div>
+
+<form class="filter-bar" method="get">
+  <div class="form-group">
+    <label class="form-label">Search</label>
+    <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Name, SKU, category">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Type</label>
+    <select class="form-select" name="kind">
+      <option value="">All Types</option>
+      <option value="RAW_MATERIAL" {% if kind == 'RAW_MATERIAL' %}selected{% endif %}>Raw Materials</option>
+      <option value="FINISHED_GOOD" {% if kind == 'FINISHED_GOOD' %}selected{% endif %}>Finished Goods</option>
+    </select>
+  </div>
+  <button class="btn-km" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Filter</button>
+</form>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Product</th><th>SKU</th><th>Category</th><th class="text-end">Stock</th><th class="text-end">Reorder</th>
+          <th class="text-end">Purchase Price</th><th class="text-end">Sale Price</th><th class="text-end">Stock Value</th><th>Status</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+        <tr>
+          <td><strong>{{ product.name }}</strong></td>
+          <td>{{ product.sku }}</td>
+          <td>{{ product.category.name }}</td>
+          <td class="text-end">{{ product.stock_quantity|floatformat:3 }} {{ product.get_unit_display }}</td>
+          <td class="text-end">{{ product.reorder_level|floatformat:3 }}</td>
+          <td class="text-end">₹ {{ product.purchase_price|floatformat:2 }}</td>
+          <td class="text-end">₹ {{ product.sale_price|floatformat:2 }}</td>
+          <td class="text-end">₹ {{ product.stock_value|floatformat:2 }}</td>
+          <td><span class="badge-glass {% if product.is_low_stock %}badge-danger{% else %}badge-success{% endif %}">{% if product.is_low_stock %}Low Stock{% else %}Healthy{% endif %}</span></td>
+          <td class="text-end"><a class="btn-glass btn-sm-km" href="{% url 'product_edit' product.pk %}"><i class="fa-solid fa-pen"></i> Edit</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" class="text-center text-muted py-5">No products found. Add your first product to start inventory control.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

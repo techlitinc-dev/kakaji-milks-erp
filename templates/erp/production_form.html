@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }} · Kakaji Milks ERP{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}Define output SKU, planned quantity, and exact ingredient recipe{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <div class="panel-header">
+    <div>
+      <h3 class="panel-title">{{ title }}</h3>
+      <p class="panel-subtitle">Raw material stock is consumed only when the batch is completed.</p>
+    </div>
+    <a class="btn-glass btn-sm-km" href="{% url 'production_list' %}"><i class="fa-solid fa-arrow-left"></i> Batches</a>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-5">{{ form.product|as_crispy_field }}</div>
+      <div class="col-md-3">{{ form.planned_quantity|as_crispy_field }}</div>
+      <div class="col-md-2">{{ form.production_date|as_crispy_field }}</div>
+      <div class="col-md-2">{{ form.status|as_crispy_field }}</div>
+      <div class="col-12">{{ form.notes|as_crispy_field }}</div>
+    </div>
+
+    <hr class="border-secondary my-4">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">Batch Recipe</h3>
+        <p class="panel-subtitle">Add raw materials and standard quantities consumed.</p>
+      </div>
+      <button class="btn-glass btn-sm-km" type="button" id="addItem"><i class="fa-solid fa-plus"></i> Add Ingredient</button>
+    </div>
+
+    {{ formset.management_form }}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th style="min-width: 260px;">Raw Material</th><th>Quantity</th><th>Unit Cost</th><th>Delete</th></tr></thead>
+        <tbody id="itemRows">
+          {% for item_form in formset %}
+          <tr class="align-middle">
+            {{ item_form.id }}
+            <td>{{ item_form.product }}<div class="text-danger small">{{ item_form.product.errors }}</div></td>
+            <td style="min-width: 130px;">{{ item_form.quantity }}<div class="text-danger small">{{ item_form.quantity.errors }}</div></td>
+            <td style="min-width: 130px;">{{ item_form.unit_cost }}<div class="text-danger small">{{ item_form.unit_cost.errors }}</div></td>
+            <td class="text-center">{{ item_form.DELETE }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <button class="btn-km btn-km-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save Batch Plan</button>
+      <a class="btn-glass" href="{% url 'production_list' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<table class="d-none">
+  <tbody>
+    <tr id="emptyItemRow">
+      {{ formset.empty_form.id }}
+      <td>{{ formset.empty_form.product }}</td>
+      <td>{{ formset.empty_form.quantity }}</td>
+      <td>{{ formset.empty_form.unit_cost }}</td>
+      <td class="text-center">{{ formset.empty_form.DELETE }}</td>
+    </tr>
+  </tbody>
+</table>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const addButton = document.getElementById('addItem');
+    const rows = document.getElementById('itemRows');
+    const emptyRow = document.getElementById('emptyItemRow');
+    const totalForms = document.getElementById('id_{{ formset.prefix }}-TOTAL_FORMS');
+    if (!addButton || !rows || !emptyRow || !totalForms) return;
+    addButton.addEventListener('click', function () {
+      const count = parseInt(totalForms.value, 10);
+      const newRow = emptyRow.cloneNode(true);
+      newRow.removeAttribute('id');
+      newRow.innerHTML = newRow.innerHTML.replace(/__prefix__/g, count);
+      rows.appendChild(newRow);
+      totalForms.value = count + 1;
+    });
+  })();
+</script>
+{% endblock %}

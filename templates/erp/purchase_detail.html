@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ order.order_number }} · Kakaji Milks ERP{% endblock %}
+{% block page_title %}Purchase {{ order.order_number }}{% endblock %}
+{% block page_subtitle %}Supplier: {{ order.vendor.vendorname }} · Ordered {{ order.order_date|date:"d M Y" }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>{{ order.order_number }}</h1>
+    <p><span class="badge-glass {% if order.status == 'RECEIVED' %}badge-success{% elif order.status == 'CANCELLED' %}badge-danger{% else %}badge-warning{% endif %}">{{ order.get_status_display }}</span></p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if order.status == 'PENDING' %}
+    <form method="post" action="{% url 'purchase_receive' order.pk %}">
+      {% csrf_token %}
+      <button class="btn-km btn-km-primary" type="submit"><i class="fa-solid fa-box-open"></i> Receive Stock</button>
+    </form>
+    {% endif %}
+    {% if order.status != 'CANCELLED' %}
+    <form method="post" action="{% url 'purchase_cancel' order.pk %}" onsubmit="return confirm('Cancel this purchase and reverse received stock?');">
+      {% csrf_token %}
+      <button class="btn-km btn-km-danger" type="submit"><i class="fa-solid fa-ban"></i> Cancel</button>
+    </form>
+    {% endif %}
+    <a class="btn-glass" href="{% url 'payment_create' %}"><i class="fa-solid fa-money-bill-transfer"></i> Pay Vendor</a>
+  </div>
+</div>
+
+<section class="detail-grid mb-4">
+  <div class="detail-item"><span>Vendor</span><strong>{{ order.vendor.vendorname }}</strong></div>
+  <div class="detail-item"><span>Expected Delivery</span><strong>{{ order.expected_delivery|date:"d M Y"|default:"Not set" }}</strong></div>
+  <div class="detail-item"><span>Subtotal</span><strong>₹ {{ order.subtotal|floatformat:2 }}</strong></div>
+  <div class="detail-item"><span>Tax</span><strong>₹ {{ order.tax_amount|floatformat:2 }}</strong></div>
+  <div class="detail-item"><span>Discount</span><strong>₹ {{ order.discount|floatformat:2 }}</strong></div>
+  <div class="detail-item"><span>Total</span><strong>₹ {{ order.total|floatformat:2 }}</strong></div>
+  <div class="detail-item"><span>Paid</span><strong>₹ {{ order.paid_amount|floatformat:2 }}</strong></div>
+  <div class="detail-item"><span>Balance</span><strong class="{% if order.balance > 0 %}text-warning{% else %}text-success{% endif %}">₹ {{ order.balance|floatformat:2 }}</strong></div>
+</section>
+
+{% if order.notes %}
+<div class="panel glass-panel mb-4"><p class="mb-0 text-muted">{{ order.notes }}</p></div>
+{% endif %}
+
+<div class="dashboard-grid">
+  <section class="panel glass-panel">
+    <div class="panel-header"><div><h3 class="panel-title">Purchase Lines</h3><p class="panel-subtitle">Ordered, received, and valued inventory lines</p></div></div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Product</th><th class="text-end">Ordered</th><th class="text-end">Received</th><th class="text-end">Unit Price</th><th class="text-end">Line Total</th></tr></thead>
+        <tbody>
+          {% for item in order.items.all %}
+          <tr>
+            <td><strong>{{ item.product.name }}</strong><div class="small text-muted">{{ item.product.sku }}</div></td>
+            <td class="text-end">{{ item.quantity|floatformat:3 }}</td>
+            <td class="text-end">{{ item.received_quantity|floatformat:3 }}</td>
+            <td class="text-end">₹ {{ item.unit_price|floatformat:2 }}</td>
+            <td class="text-end">₹ {{ item.line_total|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr><td colspan="4" class="text-end">Order Total</td><td class="text-end">₹ {{ order.total|floatformat:2 }}</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel glass-panel">
+    <div class="panel-header"><div><h3 class="panel-title">Payments</h3><p class="panel-subtitle">Receipts allocated to this supplier order</p></div></div>
+    <div class="list-stack">
+      {% for payment in order.payments.all %}
+      <div class="stack-item">
+        <div><strong class="text-white">{{ payment.get_method_display }}</strong><small>{{ payment.payment_date|date:"d M Y" }} · {{ payment.reference|default:"No reference" }}</small></div>
+        <span class="stack-value text-success">₹ {{ payment.amount|floatformat:2 }}</span>
+      </div>
+      {% empty %}
+      <div class="stack-item"><div><strong>No payments recorded</strong><small>Use Pay Vendor to create one.</small></div></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

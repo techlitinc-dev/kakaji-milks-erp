@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }} · Kakaji Milks ERP{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block page_subtitle %}Enter accurate master data to keep every downstream workflow connected{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="form-card">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">{{ title }}</h3>
+          <p class="panel-subtitle">Fields marked with validation errors must be corrected before saving.</p>
+        </div>
+        <a class="btn-glass btn-sm-km" href="javascript:history.back()"><i class="fa-solid fa-arrow-left"></i> Back</a>
+      </div>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <button class="btn-km btn-km-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> {{ submit_label|default:'Save' }}</button>
+          <a class="btn-glass" href="javascript:history.back()">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

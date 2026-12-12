@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ sale.invoice_number }} · Kakaji Milks ERP{% endblock %}
+{% block page_title %}Invoice {{ sale.invoice_number }}{% endblock %}
+{% block page_subtitle %}Customer: {{ sale.customer.get_full_name|default:sale.customer.username }} · {{ sale.sale_date|date:"d M Y" }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>{{ sale.invoice_number }}</h1>
+    <p>
+      <span class="badge-glass {% if sale.status == 'DELIVERED' %}badge-success{% elif sale.status == 'CANCELLED' %}badge-danger{% else %}badge-info{% endif %}">{{ sale.get_status_display }}</span>
+      <span class="badge-glass {% if sale.payment_status == 'PAID' %}badge-success{% elif sale.payment_status == 'PARTIAL' %}badge-warning{% else %}badge-danger{% endif %}">{{ sale.payment_status }}</span>
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if sale.status != 'CANCELLED' %}
+    <form method="post" action="{% url 'sale_cancel' sale.pk %}" onsubmit="return confirm('Cancel this invoice and restore dispatched stock?');">
+      {% csrf_token %}
+      <button class="btn-km btn-km-danger" type="submit"><i class="fa-solid fa-ban"></i> Cancel Invoice</button>
+    </form>
+    {% endif %}
+    <a class="btn-km btn-km-primary" href="{% url 'payment_create' %}"><i class="fa-solid fa-money-bill-wave"></i> Receive Payment</a>
+  </div>
+</div>
+
+<section class="detail-grid mb-4">
+  <div class="detail-item"><span>Customer</span><strong>{{ sale.customer.get_full_name|default:sale.customer.username }}</strong></div>
+  <div class="detail-item"><span>Delivery Date</span><strong>{{ sale.delivery_date|date:"d M Y"|default:"Not set" }}</strong></div>
+  <div class="detail-item"><span>Subtotal</span><strong>₹ {{ sale.subtotal|floatformat:2 }}</strong></div>
+  <div class="detail-item"><span>Discount</span><strong>₹ {{ sale.discount|floatformat:2 }}</strong></div>
+  <div class="detail-item"><span>Tax</span><strong>₹ {{ sale.tax_amount|floatformat:2 }}</strong></div>
+  <div class="detail-item"><span>Total</span><strong>₹ {{ sale.total|floatformat:2 }}</strong></div>
+  <div class="detail-item"><span>Paid</span><strong>₹ {{ sale.paid_amount|floatformat:2 }}</strong></div>
+  <div class="detail-item"><span>Balance</span><strong class="{% if sale.balance > 0 %}text-warning{% else %}text-success{% endif %}">₹ {{ sale.balance|floatformat:2 }}</strong></div>
+</section>
+
+{% if sale.delivery_address or sale.notes %}
+<div class="panel glass-panel mb-4">
+  {% if sale.delivery_address %}<p class="mb-1"><strong>Delivery Address:</strong> {{ sale.delivery_address }}</p>{% endif %}
+  {% if sale.notes %}<p class="mb-0 text-muted">{{ sale.notes }}</p>{% endif %}
+</div>
+{% endif %}
+
+<div class="dashboard-grid">
+  <section class="panel glass-panel">
+    <div class="panel-header"><div><h3 class="panel-title">Invoice Lines</h3><p class="panel-subtitle">Finished dairy products dispatched on this invoice</p></div></div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Product</th><th class="text-end">Quantity</th><th class="text-end">Unit Price</th><th class="text-end">Discount</th><th class="text-end">Line Total</th></tr></thead>
+        <tbody>
+          {% for item in sale.items.all %}
+          <tr>
+            <td><strong>{{ item.product.name }}</strong><div class="small text-muted">{{ item.product.sku }}</div></td>
+            <td class="text-end">{{ item.quantity|floatformat:3 }} {{ item.product.get_unit_display }}</td>
+            <td class="text-end">₹ {{ item.unit_price|floatformat:2 }}</td>
+            <td class="text-end">₹ {{ item.discount|floatformat:2 }}</td>
+            <td class="text-end">₹ {{ item.line_total|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr><td colspan="4" class="text-end">Invoice Total</td><td class="text-end">₹ {{ sale.total|floatformat:2 }}</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel glass-panel">
+    <div class="panel-header"><div><h3 class="panel-title">Payments</h3><p class="panel-subtitle">Receipts allocated to this invoice</p></div></div>
+    <div class="list-stack">
+      {% for payment in sale.payments.all %}
+      <div class="stack-item">
+        <div><strong class="text-white">{{ payment.get_method_display }}</strong><small>{{ payment.payment_date|date:"d M Y" }} · {{ payment.reference|default:"No reference" }}</small></div>
+        <span class="stack-value text-success">₹ {{ payment.amount|floatformat:2 }}</span>
+      </div>
+      {% empty %}
+      <div class="stack-item"><div><strong>No payments recorded</strong><small>Use Receive Payment to record one.</small></div></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

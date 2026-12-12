@@ -1,41 +1,72 @@
-# Dairy_Management_System_with_Python_and_Django
-*The Dairy-Management-System is a software-based application works as a Dairy Software to maintain daily milk record by registered account member (dairy manager). Customer can log in and see the customer ledger page.*
+# Kakaji Milks ERP
 
-# Features
-* Three types of User (Admin, Manager, Customer).
-* Vendors and Customers.
-* Manager Can Handle Everything.
-* Can Add Vendors.
-* Can Add Milk Category For Related Vendor.
-* Can See All The Vendors Dashboard.
-* Can See The Individual Vendor Ledger.
-* Can Add Customers After Register An User.
-* Can Add Milk Category For Related Customer.
-* Can See All The Customers Dashboard.
-* Can See The Individual Customer Ledger.
-* If An User Login With Customer Account, He/She Will See His/Her Page.
-* Contact Us Page.
-* User Can See The Details Of His/Her On The Home Page.
-* User-friendly.
-<!--
-**[Live Demo](https://iamomar22.pythonanywhere.com/)**
--->
-# Tools
-## Front-End
-* HTML
-* CSS
-* Bootstrap
-* JavaScript
-## Back-End
-* Django
-* SQLite 3
-<!--
-# Screenshots of the Project
-<p align="center">
-  <img width="660" height="300" src="main/static/front/images/screenshots/a.png">
-  <img width="660" height="300" src="main/static/front/images/screenshots/b.png">
-</p>
--->
-**Copyright ©** 2020-3020 Md. Omar Faruk. All Right Reserved
+A full dairy management and manufacturing ERP built with Python and Django. Kakaji Milks manages milk procurement, dairy production, inventory, quality, customer sales, payments, expenses, and management reporting from one glassmorphism dashboard.
 
-## Go Through This Site Then You Will Know About This Site Properly.
+## Core modules
+
+- Executive dashboard with revenue, procurement, production, inventory, receivable, and payable KPIs
+- Farmer and vendor management
+- Milk collection with session, quantity, FAT, SNF, quality grade, rate, and raw-milk stock posting
+- Product and raw-material inventory with stock valuation, reorder alerts, wastage, and audit movements
+- Purchase orders with pending/received/cancelled workflows
+- Production batch planning, ingredient recipes, output completion, expiry dates, and batch costing
+- Quality checks for FAT, SNF, temperature, pH, microbial count, visual inspection, and release status
+- Customer accounts and customer portal
+- Sales invoices with tax, discount, stock dispatch, initial payments, cancellation, and reversal
+- Vendor/customer payments and operating expenses
+- Reports for business summary, sales, purchases, production, inventory, milk collection, and finance
+- CSV export and print-ready report output
+- Legacy milk ledger workflows from the original application
+
+## Dairy product master data
+
+The ERP automatically seeds categories and SKUs for common dairy operations:
+
+- Raw milk and manufacturing inputs
+- Pasteurized, toned, double-toned, and buffalo milk
+- Curd, Greek yogurt, and lassi
+- Butter and pure ghee
+- Paneer and cheddar cheese
+- Fresh cream and ice cream
+- Skimmed milk powder and dairy whitener
+- Packaging and culture materials
+
+## Technology
+
+- Python / Django
+- SQLite
+- Bootstrap 5
+- Chart.js
+- CSS glassmorphism with accessible contrast and responsive layouts
+
+## Run locally
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py createsuperuser
+.venv/bin/python manage.py runserver 127.0.0.1:8000
+```
+
+Open:
+
+- ERP: http://127.0.0.1:8000/
+- Admin: http://127.0.0.1:8000/admin/
+
+## Useful routes
+
+- `/products/` — inventory and products
+- `/milk-collections/` — farmer milk procurement
+- `/purchases/` — supplier purchase orders
+- `/production/` — manufacturing batches
+- `/quality/` — quality checks
+- `/sales/` — customer invoices
+- `/customers/` — CRM
+- `/payments/` — receipts and supplier payments
+- `/expenses/` — operating expenses
+- `/reports/` — management reports and CSV export
+
+## Copyright
+
+© Kakaji Milks. All rights reserved.

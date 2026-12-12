@@ -6,31 +6,18 @@ from dairyapp import models
 from django.shortcuts import get_object_or_404
 from dairyapp.forms import contactForm, SignUpForm, AddVendorForm, MilkCategoryForm, vendorledgerForm, ProfileForm, CustomerMilkCategoryForm
 from django.template.loader import get_template
-from django.core.mail import send_mail
-from django.conf import settings
 from django.contrib.auth.decorators import login_required
+from dairyapp.permissions import staff_required
 
 from .models import Vendor, Profile
 
 def home(request):
-    title = ''
     confirm_message = None
     form = contactForm(request.POST or None)
     if form.is_valid():
-        receivers_list = ['omarfaruk2468@gmail.com']
-        subject = form.cleaned_data['subject']
-        name = form.cleaned_data['name']
-        comment = form.cleaned_data['message']
-        emailFrom = form.cleaned_data['email']
-        message = f'Name: {name}\nEmail Id: {emailFrom}\nMessage: {comment}'
-        emailsender = settings.EMAIL_HOST_USER
-        send_mail(subject, message, emailsender, receivers_list, fail_silently=False)
-        title ="Thanks!"+' '+name
-        confirm_message = "Thanks for the message. We will get right back to you."
-        form = None
-    context = {'title': title, 'form':form, 'confirm_message': confirm_message}
-    temp = 'home.html'
-    return render(request, temp, context)
+        confirm_message = 'Thanks for contacting Kakaji Milks. Our team will reach out shortly.'
+        form = contactForm()
+    return render(request, 'home.html', {'form': form, 'confirm_message': confirm_message})
 
 
 
@@ -58,7 +45,7 @@ def signup(request):
 #*******************************************#
 
 # Add Vendor
-@login_required
+@staff_required
 def addvendor(request):
     vl = Vendor.objects.only('vendorname')
     if request.method == 'POST':
@@ -80,7 +67,7 @@ def addvendor(request):
 
 
 # Vendor MilkCategory
-@login_required
+@staff_required
 def add_milk_category(request):
     vl = Vendor.objects.only('vendorname')
     if request.method == 'POST':
@@ -94,7 +81,7 @@ def add_milk_category(request):
 
 
 # All vendors dashboard
-@login_required
+@staff_required
 def allvendor(request):
     manager=''
     if User.is_authenticated:
@@ -105,7 +92,7 @@ def allvendor(request):
 
 
 # Individual vendor dashboard
-@login_required
+@staff_required
 def ledger(request,pk):
          ledgerform = vendorledgerForm()
          vendor_obj = get_object_or_404(models.Vendor,pk=pk)
@@ -134,6 +121,7 @@ def ledger(request,pk):
 
 
 
+@staff_required
 def ledger_save(request):
     if request.method == 'POST':
         print(request.POST.dict())
@@ -169,6 +157,7 @@ def ledger_save(request):
 
 
 
+@staff_required
 def ledger_delete(request):
     if request.method == 'POST':
         #print(request.POST.get('ledger_pk'))
@@ -182,7 +171,7 @@ def ledger_delete(request):
 
 
 # Add Customer - This is a Profile model (For Create Admin/Manager/Customer)
-@login_required
+@staff_required
 def addcustomer(request):
     if request.method == 'POST':
         form = ProfileForm(request.POST)
@@ -197,6 +186,7 @@ def addcustomer(request):
 
 
 # Customer MilkCategory
+@staff_required
 def customer_milk_category(request):
     cl = Profile.objects.only('user')
     if request.method == 'POST':
@@ -210,6 +200,7 @@ def customer_milk_category(request):
 
 
 # Customer_page
+@login_required
 def Customer_page(request):
     print("Username=",request.user)
     print("Userpk=",request.user.pk)
@@ -231,6 +222,7 @@ def Customer_page(request):
 
 
 # Customer ledger
+@staff_required
 def customer_ledger(request,pk):
     customer_obj = get_object_or_404(User,pk=pk)
     cus_user_info = models.Profile.objects.filter(user=customer_obj)
@@ -253,6 +245,7 @@ def customer_ledger(request,pk):
             })
 
 
+@staff_required
 def customer_ledger_save(request):
     if request.method == 'POST':
         print(request.POST.dict())
@@ -282,6 +275,7 @@ def customer_ledger_save(request):
         return redirect(current_url)
 
 
+@staff_required
 def customer_ledger_delete(request):
     if request.method == 'POST':
         pk = request.POST.get('customer_pk')
@@ -292,7 +286,7 @@ def customer_ledger_delete(request):
         return redirect(current_url)
 
 
-@login_required
+@staff_required
 def allcustomer(request):
     customerinfo = models.Profile.objects.all()
     return render(request,'Customers/Customer_detail.html',{'customerinfo':customerinfo})

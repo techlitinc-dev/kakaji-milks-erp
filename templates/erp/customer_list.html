@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Customers · Kakaji Milks ERP{% endblock %}
+{% block page_title %}Customers{% endblock %}
+{% block page_subtitle %}Customer accounts, invoices, receipts, and outstanding balances{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Customer Network</h1>
+    <p>Households, retailers, distributors, and institutional buyers.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn-glass" href="{% url 'signup' %}"><i class="fa-solid fa-user-check"></i> Self Signup</a>
+    <a class="btn-km btn-km-primary" href="{% url 'customer_create' %}"><i class="fa-solid fa-user-plus"></i> Create Customer</a>
+  </div>
+</div>
+
+<form class="filter-bar" method="get">
+  <div class="form-group">
+    <label class="form-label">Search customer</label>
+    <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Name, username, contact">
+  </div>
+  <button class="btn-km" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+</form>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Customer</th><th>Contact</th><th>Address</th><th>Email</th><th class="text-end">Sales</th><th class="text-end">Paid</th><th class="text-end">Balance</th></tr></thead>
+      <tbody>
+        {% for row in customer_data %}
+        <tr>
+          <td>
+            <strong>{{ row.profile.user.get_full_name|default:row.profile.user.username }}</strong>
+            <div class="small text-muted">@{{ row.profile.user.username }}</div>
+          </td>
+          <td>{{ row.profile.contact_number }}</td>
+          <td>{{ row.profile.address|default:"-" }}</td>
+          <td>{{ row.profile.user.email|default:"-" }}</td>
+          <td class="text-end">₹ {{ row.sales_total|floatformat:2 }}</td>
+          <td class="text-end">₹ {{ row.paid|floatformat:2 }}</td>
+          <td class="text-end {% if row.balance > 0 %}text-warning{% else %}text-success{% endif %}">₹ {{ row.balance|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-5">No customer accounts found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Milk Collections · Kakaji Milks ERP{% endblock %}
+{% block page_title %}Milk Collections{% endblock %}
+{% block page_subtitle %}Farmer intake, quality parameters, rate, value, and raw-milk stock posting{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Milk Procurement</h1>
+    <p>Total in view: <strong class="text-white">{{ total_quantity|floatformat:3 }} L</strong> · <strong class="text-white">₹ {{ total_value|floatformat:2 }}</strong></p>
+  </div>
+  <a class="btn-km btn-km-primary" href="{% url 'milk_collection_create' %}"><i class="fa-solid fa-plus"></i> Record Collection</a>
+</div>
+
+<form class="filter-bar" method="get">
+  <div class="form-group">
+    <label class="form-label">Start Date</label>
+    <input class="form-control" type="date" name="start_date" value="{{ start_date }}">
+  </div>
+  <div class="form-group">
+    <label class="form-label">End Date</label>
+    <input class="form-control" type="date" name="end_date" value="{{ end_date }}">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Vendor</label>
+    <select class="form-select" name="vendor">
+      <option value="">All Vendors</option>
+      {% for vendor in vendors %}
+      <option value="{{ vendor.pk }}" {% if selected_vendor == vendor.pk %}selected{% endif %}>{{ vendor.vendorname }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn-km" type="submit"><i class="fa-solid fa-filter"></i> Apply</button>
+</form>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Date</th><th>Vendor</th><th>Session</th><th>Type</th><th class="text-end">Qty</th><th class="text-end">FAT</th><th class="text-end">SNF</th><th class="text-end">Rate</th><th class="text-end">Total</th><th>Grade</th></tr></thead>
+      <tbody>
+        {% for collection in collections %}
+        <tr>
+          <td>{{ collection.collection_date|date:"d M Y" }}</td>
+          <td><strong>{{ collection.vendor.vendorname }}</strong></td>
+          <td><span class="badge-glass badge-info">{{ collection.get_session_display }}</span></td>
+          <td>{{ collection.get_milk_type_display }}</td>
+          <td class="text-end">{{ collection.quantity|floatformat:3 }} L</td>
+          <td class="text-end">{{ collection.fat_percent|default:"-" }}</td>
+          <td class="text-end">{{ collection.snf_percent|default:"-" }}</td>
+          <td class="text-end">₹ {{ collection.rate|floatformat:2 }}</td>
+          <td class="text-end">₹ {{ collection.total|floatformat:2 }}</td>
+          <td><span class="badge-glass {% if collection.quality_grade == 'REJECTED' %}badge-danger{% elif collection.quality_grade == 'PREMIUM' %}badge-success{% else %}badge-warning{% endif %}">{{ collection.get_quality_grade_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" class="text-center text-muted py-5">No milk collections recorded for this filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

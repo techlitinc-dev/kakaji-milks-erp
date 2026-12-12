@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Sales · Kakaji Milks ERP{% endblock %}
+{% block page_title %}Sales Orders{% endblock %}
+{% block page_subtitle %}Customer invoices, dispatch status, payments, and receivables{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Sales & Distribution</h1>
+    <p>Finished dairy goods invoicing with automatic stock dispatch.</p>
+  </div>
+  <a class="btn-km btn-km-primary" href="{% url 'sale_create' %}"><i class="fa-solid fa-plus"></i> New Sale</a>
+</div>
+
+<form class="filter-bar" method="get">
+  <div class="form-group">
+    <label class="form-label">Search</label>
+    <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Invoice, customer">
+  </div>
+  <div class="form-group">
+    <label class="form-label">Status</label>
+    <select class="form-select" name="status">
+      <option value="">All Statuses</option>
+      {% for value,label in status_choices %}
+      <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn-km" type="submit"><i class="fa-solid fa-filter"></i> Filter</button>
+</form>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th>Status</th><th>Payment</th><th class="text-end">Total</th><th class="text-end">Paid</th><th class="text-end">Balance</th><th></th></tr></thead>
+      <tbody>
+        {% for sale in sales %}
+        <tr>
+          <td><a href="{% url 'sale_detail' sale.pk %}"><strong>{{ sale.invoice_number }}</strong></a></td>
+          <td>{{ sale.customer.get_full_name|default:sale.customer.username }}</td>
+          <td>{{ sale.sale_date|date:"d M Y" }}</td>
+          <td><span class="badge-glass {% if sale.status == 'DELIVERED' %}badge-success{% elif sale.status == 'CANCELLED' %}badge-danger{% else %}badge-info{% endif %}">{{ sale.get_status_display }}</span></td>
+          <td><span class="badge-glass {% if sale.payment_status == 'PAID' %}badge-success{% elif sale.payment_status == 'PARTIAL' %}badge-warning{% else %}badge-danger{% endif %}">{{ sale.payment_status }}</span></td>
+          <td class="text-end">₹ {{ sale.total|floatformat:2 }}</td>
+          <td class="text-end">₹ {{ sale.paid_amount|floatformat:2 }}</td>
+          <td class="text-end {% if sale.balance > 0 %}text-warning{% else %}text-success{% endif %}">₹ {{ sale.balance|floatformat:2 }}</td>
+          <td class="text-end"><a class="btn-glass btn-sm-km" href="{% url 'sale_detail' sale.pk %}">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="text-center text-muted py-5">No sales invoices found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

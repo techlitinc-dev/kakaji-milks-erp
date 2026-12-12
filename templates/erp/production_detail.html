@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ batch.batch_number }} · Kakaji Milks ERP{% endblock %}
+{% block page_title %}Batch {{ batch.batch_number }}{% endblock %}
+{% block page_subtitle %}Manufacturing {{ batch.product.name }} · {{ batch.production_date|date:"d M Y" }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>{{ batch.product.name }}</h1>
+    <p><span class="badge-glass {% if batch.status == 'COMPLETED' %}badge-success{% elif batch.status == 'QUALITY_HOLD' or batch.status == 'CANCELLED' %}badge-danger{% else %}badge-warning{% endif %}">{{ batch.get_status_display }}</span></p>
+  </div>
+  {% if batch.status == 'PLANNED' or batch.status == 'IN_PRODUCTION' %}
+  <form class="d-flex flex-wrap align-items-center gap-2" method="post" action="{% url 'production_complete' batch.pk %}">
+    {% csrf_token %}
+    <input class="form-control" style="max-width: 190px;" type="number" name="actual_quantity" min="0.001" step="0.001" placeholder="Actual output" required>
+    <button class="btn-km btn-km-primary" type="submit"><i class="fa-solid fa-circle-check"></i> Complete Batch</button>
+  </form>
+  {% endif %}
+</div>
+
+<section class="detail-grid mb-4">
+  <div class="detail-item"><span>Batch Number</span><strong>{{ batch.batch_number }}</strong></div>
+  <div class="detail-item"><span>Product</span><strong>{{ batch.product.name }}</strong></div>
+  <div class="detail-item"><span>Planned Output</span><strong>{{ batch.planned_quantity|floatformat:3 }} {{ batch.product.get_unit_display }}</strong></div>
+  <div class="detail-item"><span>Actual Output</span><strong>{{ batch.actual_quantity|floatformat:3 }} {{ batch.product.get_unit_display }}</strong></div>
+  <div class="detail-item"><span>Production Date</span><strong>{{ batch.production_date|date:"d M Y" }}</strong></div>
+  <div class="detail-item"><span>Expiry Date</span><strong>{{ batch.expiry_date|date:"d M Y"|default:"Not completed" }}</strong></div>
+  <div class="detail-item"><span>Material Cost</span><strong>₹ {{ batch.material_cost|floatformat:2 }}</strong></div>
+  <div class="detail-item"><span>Cost / Unit</span><strong>₹ {{ batch.cost_per_unit|floatformat:2 }}</strong></div>
+</section>
+
+{% if batch.notes %}
+<div class="panel glass-panel mb-4"><p class="mb-0 text-muted">{{ batch.notes }}</p></div>
+{% endif %}
+
+<div class="dashboard-grid">
+  <section class="panel glass-panel">
+    <div class="panel-header"><div><h3 class="panel-title">Ingredient Recipe</h3><p class="panel-subtitle">Raw materials consumed when this batch completes</p></div></div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Raw Material</th><th class="text-end">Quantity</th><th class="text-end">Unit Cost</th><th class="text-end">Total Cost</th></tr></thead>
+        <tbody>
+          {% for ingredient in batch.ingredients.all %}
+          <tr>
+            <td><strong>{{ ingredient.product.name }}</strong><div class="small text-muted">{{ ingredient.product.sku }}</div></td>
+            <td class="text-end">{{ ingredient.quantity|floatformat:3 }} {{ ingredient.product.get_unit_display }}</td>
+            <td class="text-end">₹ {{ ingredient.unit_cost|floatformat:2 }}</td>
+            <td class="text-end">₹ {{ ingredient.line_total|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr><td colspan="3" class="text-end">Material Cost</td><td class="text-end">₹ {{ batch.material_cost|floatformat:2 }}</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel glass-panel">
+    <div class="panel-header">
+      <div><h3 class="panel-title">Quality History</h3><p class="panel-subtitle">Batch checks and release decisions</p></div>
+      <a class="btn-glass btn-sm-km" href="{% url 'quality_create' %}">Add Check</a>
+    </div>
+    <div class="list-stack">
+      {% for check in batch.quality_checks.all %}
+      <div class="stack-item">
+        <div>
+          <strong class="text-white">{{ check.get_result_display }}</strong>
+          <small>{{ check.check_date|date:"d M Y" }} · FAT {{ check.fat_percent|default:"-" }} · SNF {{ check.snf_percent|default:"-" }}</small>
+        </div>
+        <span class="stack-value {% if check.result == 'PASS' %}text-success{% elif check.result == 'REJECT' %}text-danger{% else %}text-warning{% endif %}"><i class="fa-solid {% if check.result == 'PASS' %}fa-circle-check{% elif check.result == 'REJECT' %}fa-circle-xmark{% else %}fa-circle-pause{% endif %}"></i></span>
+      </div>
+      {% empty %}
+      <div class="stack-item"><div><strong>No quality checks</strong><small>Record FAT, SNF, pH, temperature, and result.</small></div></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

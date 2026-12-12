@@ -1,45 +1,30 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
 {% load templatetags %}
 
+{% block title %}My Milk Ledger · Kakaji Milks{% endblock %}
+{% block page_title %}My Milk Ledger{% endblock %}
+{% block page_subtitle %}Daily milk delivery history and total payable value{% endblock %}
+
 {% block content %}
-<h2 class="vendor_name_heading"><strong>{{ user.first_name }} {{ user.last_name }}</strong></h2>
-
-<div class="table-responsive">
-    <table class="table table-bordered table-striped ">
-
-
-      <thead id="theadthid">
-        <tr >
-
-              <th scope="col">Date</th>
-              <th scope="col">Milk Category</th>
-              <th scope="col">Price</th>
-              <th scope="col">Quantity</th>
-              <th scope="col">Total</th>
-
-          </tr>
-      </thead>
-
-      <tbody id="tbodydata">
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Date</th><th>Milk Category</th><th class="text-end">Price</th><th class="text-end">Quantity</th><th class="text-end">Total</th></tr></thead>
+      <tbody>
         {% for info in customer_info %}
-
         <tr>
-
           <td>{{ info.date }}</td>
           <td>{{ info.related_milk_category }}</td>
-          <td> ₹ {{ info.price }}</td>
-          <td> {{ info.quantity }} L</td>
-          <td>₹ {% multiply info.quantity info.price %} </td>
-
+          <td class="text-end">₹ {{ info.price|floatformat:2 }}</td>
+          <td class="text-end">{{ info.quantity|floatformat:2 }} L</td>
+          <td class="text-end">₹ {% multiply info.quantity info.price %}</td>
         </tr>
-{% endfor %}
-<tr>
-<td colspan="4"></td>
-<td id="totalid"><strong>Grand Total - {{ alltotal }} Tk.</strong></td>
-</tr>
-        </tbody>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-5">No milk delivery entries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><td colspan="4" class="text-end">Grand Total</td><td class="text-end text-success">₹ {{ alltotal|floatformat:2 }}</td></tr></tfoot>
     </table>
+  </div>
 </div>
-
 {% endblock %}

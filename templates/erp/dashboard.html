@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard · Kakaji Milks ERP{% endblock %}
+{% block page_title %}Executive Dashboard{% endblock %}
+{% block page_subtitle %}Live visibility across procurement, manufacturing, sales, inventory, and finance{% endblock %}
+
+{% block content %}
+<section class="kpi-grid">
+  {% for card in kpi_cards %}
+    <a class="kpi-card tone-{{ card.tone }}" href="{% url card.url %}">
+      <span class="kpi-icon"><i class="fa-solid {{ card.icon }}"></i></span>
+      <span class="kpi-label">{{ card.label }}</span>
+      <span class="kpi-value text-white">{{ card.value }}</span>
+    </a>
+  {% endfor %}
+</section>
+
+<section class="dashboard-grid">
+  <div class="panel glass-panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">12-Month Business Pulse</h3>
+        <p class="panel-subtitle">Sales, milk collection, and operating expense trend</p>
+      </div>
+      <a class="btn-glass btn-sm-km" href="{% url 'reports' %}"><i class="fa-solid fa-chart-line"></i> Full Reports</a>
+    </div>
+    <div class="chart-container"><canvas id="businessPulseChart"></canvas></div>
+  </div>
+
+  <div class="panel glass-panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">Network Snapshot</h3>
+        <p class="panel-subtitle">Master data and workflow health</p>
+      </div>
+    </div>
+    <div class="list-stack">
+      <div class="stack-item"><div><strong>Active Customers</strong><small>Registered customer accounts</small></div><span class="stack-value text-white">{{ counts.customers }}</span></div>
+      <div class="stack-item"><div><strong>Active Vendors</strong><small>Farmers and suppliers</small></div><span class="stack-value text-white">{{ counts.vendors }}</span></div>
+      <div class="stack-item"><div><strong>Active Products</strong><small>Raw materials and finished goods</small></div><span class="stack-value text-white">{{ counts.products }}</span></div>
+      <div class="stack-item"><div><strong>Pending Purchases</strong><small>Purchase orders awaiting receipt</small></div><span class="stack-value text-warning">{{ counts.pending_purchases }}</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="dashboard-grid">
+  <div class="panel glass-panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">Recent Sales</h3>
+        <p class="panel-subtitle">Latest customer invoices and outstanding balances</p>
+      </div>
+      <a class="btn-glass btn-sm-km" href="{% url 'sale_list' %}">View All</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th>Status</th><th class="text-end">Total</th><th class="text-end">Balance</th></tr></thead>
+        <tbody>
+          {% for sale in recent_sales %}
+          <tr>
+            <td><a href="{% url 'sale_detail' sale.pk %}">{{ sale.invoice_number }}</a></td>
+            <td>{{ sale.customer.get_full_name|default:sale.customer.username }}</td>
+            <td>{{ sale.sale_date|date:"d M Y" }}</td>
+            <td><span class="badge-glass {% if sale.status == 'DELIVERED' %}badge-success{% elif sale.status == 'CANCELLED' %}badge-danger{% else %}badge-info{% endif %}">{{ sale.get_status_display }}</span></td>
+            <td class="text-end">₹ {{ sale.total|floatformat:2 }}</td>
+            <td class="text-end {% if sale.balance > 0 %}text-warning{% else %}text-success{% endif %}">₹ {{ sale.balance|floatformat:2 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No sales invoices yet. Create your first sale to activate this panel.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel glass-panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">Production Pipeline</h3>
+        <p class="panel-subtitle">Recent dairy manufacturing batches</p>
+      </div>
+      <a class="btn-glass btn-sm-km" href="{% url 'production_list' %}">View All</a>
+    </div>
+    <div class="list-stack">
+      {% for batch in recent_batches %}
+      <a class="stack-item text-decoration-none" href="{% url 'production_detail' batch.pk %}">
+        <div>
+          <strong class="text-white">{{ batch.product.name }}</strong>
+          <small>{{ batch.batch_number }} · {{ batch.production_date|date:"d M Y" }}</small>
+        </div>
+        <span class="stack-value {% if batch.status == 'COMPLETED' %}text-success{% elif batch.status == 'QUALITY_HOLD' %}text-danger{% else %}text-warning{% endif %}">{{ batch.get_status_display }}</span>
+      </a>
+      {% empty %}
+      <div class="stack-item"><div><strong>No production batches yet</strong><small>Plan a batch to start manufacturing.</small></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="dashboard-grid">
+  <div class="panel glass-panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">Top Products</h3>
+        <p class="panel-subtitle">Best-selling dairy SKUs by invoice value</p>
+      </div>
+      <a class="btn-glass btn-sm-km" href="{% url 'product_list' %}">Inventory</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Product</th><th>SKU</th><th class="text-end">Sold</th><th class="text-end">Value</th></tr></thead>
+        <tbody>
+          {% for product in top_products %}
+          <tr>
+            <td>{{ product.name }}</td>
+            <td>{{ product.sku }}</td>
+            <td class="text-end">{{ product.sold_quantity|floatformat:3 }}</td>
+            <td class="text-end">₹ {{ product.sold_value|floatformat:2 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted py-4">Sales analytics will appear after product invoices are created.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel glass-panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">Low Stock Alerts</h3>
+        <p class="panel-subtitle">Products at or below reorder level</p>
+      </div>
+      <a class="btn-glass btn-sm-km" href="{% url 'stock_adjustment' %}">Adjust</a>
+    </div>
+    <div class="list-stack">
+      {% for product in low_stock_products %}
+      <div class="stack-item">
+        <div>
+          <strong class="text-white">{{ product.name }}</strong>
+          <small>{{ product.sku }} · Reorder at {{ product.reorder_level|floatformat:3 }} {{ product.get_unit_display }}</small>
+          <div class="progress-glass mt-2"><div style="width: 35%"></div></div>
+        </div>
+        <span class="stack-value text-danger">{{ product.stock_quantity|floatformat:3 }}</span>
+      </div>
+      {% empty %}
+      <div class="stack-item"><div><strong>Inventory healthy</strong><small>No low-stock products right now.</small></div><span class="stack-value text-success"><i class="fa-solid fa-circle-check"></i></span></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="panel glass-panel mt-4">
+  <div class="panel-header">
+    <div>
+      <h3 class="panel-title">Latest Quality Checks</h3>
+      <p class="panel-subtitle">FAT, SNF, process and micro indicators</p>
+    </div>
+    <a class="btn-glass btn-sm-km" href="{% url 'quality_list' %}">Quality Center</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Date</th><th>Batch / Product</th><th>FAT</th><th>SNF</th><th>Temperature</th><th>Result</th></tr></thead>
+      <tbody>
+        {% for check in quality_checks %}
+        <tr>
+          <td>{{ check.check_date|date:"d M Y" }}</td>
+          <td>{{ check.batch|default:check.product }}</td>
+          <td>{{ check.fat_percent|default:"-" }}</td>
+          <td>{{ check.snf_percent|default:"-" }}</td>
+          <td>{{ check.temperature_celsius|default:"-" }}</td>
+          <td><span class="badge-glass {% if check.result == 'PASS' %}badge-success{% elif check.result == 'REJECT' %}badge-danger{% else %}badge-warning{% endif %}">{{ check.get_result_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No quality checks recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{{ performance_chart|json_script:"performance-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const performanceData = JSON.parse(document.getElementById('performance-chart-data').textContent);
+  const ctx = document.getElementById('businessPulseChart');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: performanceData.labels,
+      datasets: [
+        {
+          label: 'Sales Revenue (₹)',
+          data: performanceData.sales,
+          borderColor: '#df5b82',
+          backgroundColor: 'rgba(223, 91, 130, 0.11)',
+          fill: true,
+          tension: 0.42,
+          pointRadius: 3,
+          pointBackgroundColor: '#df5b82'
+        },
+        {
+          label: 'Milk Collection (L)',
+          data: performanceData.collections,
+          borderColor: '#8176df',
+          backgroundColor: 'rgba(129, 118, 223, 0.10)',
+          fill: true,
+          tension: 0.42,
+          pointRadius: 3,
+          pointBackgroundColor: '#8176df'
+        },
+        {
+          label: 'Expenses (₹)',
+          data: performanceData.expenses,
+          borderColor: '#17151f',
+          backgroundColor: 'rgba(23, 21, 31, 0.045)',
+          fill: true,
+          tension: 0.42,
+          pointRadius: 3,
+          pointBackgroundColor: '#17151f'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { labels: { color: '#4d4a59', usePointStyle: true, boxWidth: 8 } },
+        tooltip: {
+          backgroundColor: '#ffffff',
+          titleColor: '#17151f',
+          bodyColor: '#4d4a59',
+          borderColor: '#ebe9f0',
+          borderWidth: 1,
+          padding: 12
+        }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(23,21,31,0.055)' }, ticks: { color: '#817d8d' } },
+        y: { grid: { color: 'rgba(23,21,31,0.055)' }, ticks: { color: '#817d8d' }, beginAtZero: true }
+      }
+    }
+  });
+</script>
+{% endblock %}

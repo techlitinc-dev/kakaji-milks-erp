@@ -1,151 +1,73 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
 {% load templatetags %}
 
+{% block title %}{{ vendor_obj }} · Legacy Vendor Ledger{% endblock %}
+{% block page_title %}{{ vendor_obj }}{% endblock %}
+{% block page_subtitle %}Legacy daily milk procurement ledger with rate × quantity billing{% endblock %}
 
 {% block content %}
-<style>
-  .form-control{
-    background-color: #2B2D33!important;
-    color: #B8C6CC!important;
-  }
-  select:focus {
-    background-color: #2B2D33!important;
-    color: #B8C6CC!important;
-  }
-  option:focus {
-    background-color: #2B2D33!important;
-    color: #B8C6CC!important;
-  }
-  input:focus {
-    background-color: #2B2D33!important;
-    color: #B8C6CC!important;
-  }
-</style>
+<div class="form-card mb-4">
+  <h3 class="panel-title mb-3">Add Ledger Entry</h3>
+  <form method="post" action="{% url 'ledger_save' %}">
+    {% csrf_token %}
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">Vendor</label>
+        <select class="form-control" name="vendor"><option value="{{ vendor_obj.pk }}">{{ vendor_obj }}</option></select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Date</label>
+        <input class="form-control" type="text" name="date" id="datepicker" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Milk Category</label>
+        <select class="form-control" name="milktype">
+          {% for milk, milk_pk in milk_list %}
+          <option value="{{ milk_pk }}">{{ milk }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Quantity (L)</label>
+        <input class="form-control" type="number" name="quantity" min="0" step="0.01" placeholder="0" required>
+      </div>
+      <div class="col-md-1">
+        <button class="btn-km btn-km-primary w-100" type="submit"><i class="fa-solid fa-save"></i></button>
+      </div>
+    </div>
+  </form>
+</div>
 
-<h2 class="vendor_name_heading"><strong>{{ vendor_obj }}</strong></h2>
-
-<div class="table-responsive">
-  <table class="table table-bordered">
-
-    <thead>
-      <tr>
-        <th scope="col">Vendor</th>
-        <th scop="col">Date</th>
-        <th scope="col">Milk Type</th>
-        <th scope="col">Quantity(Liter)</th>
-        <th scope="col">Save</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <form action="\ledger_save\" method="POST">
-        {% csrf_token %}
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>No.</th><th>Date</th><th>Milk Category</th><th class="text-end">Price</th><th class="text-end">Quantity</th><th class="text-end">Total</th><th>Delete</th></tr></thead>
+      <tbody>
+        {% for data in ledgerdata %}
         <tr>
-          <td scpoe="col">
-            <div class="form-row">
-              <div class="col">
-                <select class="form-control" id="vendor" name="vendor">
-                  <option value="{{ vendor_obj.pk }}"> {{ vendor_obj }} </option>
-                </select>
-              </div>
-            </div>
-          </td>
-
-          <td scpoe="col">
-            <div class="form-row">
-              <div class="col">
-                <p><input class="form-control" type="text" name="date" id="datepicker"></p>
-              </div>
-            </div>
-          </td>
-
-          <td scpoe="col">
-            <div class="form-row">
-              <div class="col">
-                <select class="form-control" id="milktype" name="milktype">
-                  {% for milk, milk_pk in milk_list %}
-                  <option value="{{milk_pk}}"> {{milk}} </option>
-                  {% endfor %}
-                </select>
-              </div>
-            </div>
-          </td>
-
-          <td scpoe="col">
-            <div class="form-row">
-              <div class="col">
-                <input type="name" class="form-control" name="quantity" placeholder="0" pattern="\d+">
-              </div>
-            </div>
-          </td>
-
-          <td scpoe="col">
-            <div class="form-row">
-              <div class="col">
-                <button type="submit" class="btn btn-dark border"><i class="fas fa-save" style="background-color: unset !important;">&nbsp;&nbsp;Save</i></button>
-              </div>
-            </div>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ data.date }}</td>
+          <td>{{ data.related_milkcategory }}</td>
+          <td class="text-end">₹ {{ data.price|floatformat:2 }}</td>
+          <td class="text-end">{{ data.quantity|floatformat:2 }} L</td>
+          <td class="text-end">₹ {% multiply data.quantity data.price %}</td>
+          <td>
+            <form method="post" action="{% url 'ledger_delete' %}" onsubmit="return confirm('Delete this ledger entry?');">
+              {% csrf_token %}
+              <button class="btn-km btn-km-danger btn-sm-km" type="submit" name="ledger_pk" value="{{ data.pk }}"><i class="fa-solid fa-trash"></i></button>
+            </form>
           </td>
         </tr>
-      </form>
-    </tbody>
-
-  </table>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-5">No ledger entries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot><tr><td colspan="5" class="text-end">Grand Total</td><td class="text-end text-success">₹ {{ alltotal|floatformat:2 }}</td><td></td></tr></tfoot>
+    </table>
+  </div>
 </div>
 
-
-
-<div class="table-responsive">
-  <table class="table table-bordered table-striped ">
-
-    <thead id="theadthid">
-      <tr>
-        <th scope="col">No.</th>
-        <th scope="col">Date</th>
-        <th scope="col">Milk Category</th>
-        <th scope="col">Price</th>
-        <th scope="col">Quantity</th>
-        <th scope="col">Total</th>
-        <th scope="col">Delete</th>
-      </tr>
-    </thead>
-
-    <tbody id="tbodydata">
-
-      {% for data in ledgerdata %}
-      <tr>
-        <th scope="row">{{ forloop.counter }}</th>
-        <td>{{ data.date }}</td>
-        <td>{{ data.related_milkcategory }}</td>
-        <td>{{ data.price }} Tk.</td>
-        <td>{{ data.quantity }} L</td>
-        <td>{% multiply data.quantity data.price %} Tk.</td>
-        <td>
-
-          <form action="{% url 'ledger_delete' %}" method="POST">
-            {% csrf_token %}
-            <button class="btn btn-danger" type="submit" name="ledger_pk" value="{{data.pk}}"><i class="far fa-trash-alt" style="background-color: unset !important; color: unset !important;">&nbsp;&nbsp;Delete</i></button>
-          </form>
-        </td>
-      </tr>
-      {% endfor %}
-      
-      <tr>
-        <td colspan="4"></td>
-        <td id="totalid"><strong>Grand Total - {{ alltotal }} Tk.</strong></td>
-      </tr>
-
-    </tbody>
-    
-  </table>
-</div>
-<!-- script for datepicker -->
 <script>
-  $(function () {
-    $("#datepicker").datepicker({ dateFormat: "dd-mm-yy", });
-
-  });
+  $(function () { $('#datepicker').datepicker({ dateFormat: 'dd-mm-yy' }); });
 </script>
-
 {% endblock %}

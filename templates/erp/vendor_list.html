@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Vendors & Farmers · Kakaji Milks ERP{% endblock %}
+{% block page_title %}Vendors & Farmers{% endblock %}
+{% block page_subtitle %}Supplier master data, procurement value, payments, and outstanding balance{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Supplier Network</h1>
+    <p>Manage farmers, milk vendors, and ingredient suppliers from one directory.</p>
+  </div>
+  <a class="btn-km btn-km-primary" href="{% url 'vendor_create' %}"><i class="fa-solid fa-plus"></i> Add Vendor</a>
+</div>
+
+<form class="filter-bar" method="get">
+  <div class="form-group">
+    <label class="form-label">Search vendor</label>
+    <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Vendor name">
+  </div>
+  <button class="btn-km" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+</form>
+
+<div class="table-card">
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Vendor</th><th>Contact</th><th>Address</th><th class="text-end">Collections</th><th class="text-end">Purchases</th><th class="text-end">Paid</th><th class="text-end">Balance</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for row in vendor_data %}
+        <tr>
+          <td><strong>{{ row.vendor.vendorname }}</strong></td>
+          <td>{{ row.vendor.vendorcontact }}</td>
+          <td>{{ row.vendor.address }}</td>
+          <td class="text-end">₹ {{ row.collections|floatformat:2 }}</td>
+          <td class="text-end">₹ {{ row.purchases|floatformat:2 }}</td>
+          <td class="text-end">₹ {{ row.paid|floatformat:2 }}</td>
+          <td class="text-end {% if row.balance > 0 %}text-warning{% else %}text-success{% endif %}">₹ {{ row.balance|floatformat:2 }}</td>
+          <td><span class="badge-glass {% if row.vendor.status %}badge-success{% else %}badge-danger{% endif %}">{% if row.vendor.status %}Active{% else %}Inactive{% endif %}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-5">No vendors found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

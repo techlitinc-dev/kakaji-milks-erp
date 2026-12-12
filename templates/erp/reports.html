@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Reports · Kakaji Milks ERP{% endblock %}
+{% block page_title %}Management Reports{% endblock %}
+{% block page_subtitle %}Filter operational and financial performance by report type and date range{% endblock %}
+
+{% block content %}
+<div class="form-card mb-4">
+  <form class="filter-bar align-items-end" method="get">
+    <div class="form-group">
+      <label class="form-label">Report Type</label>
+      {{ form.report_type }}
+    </div>
+    <div class="form-group">
+      <label class="form-label">Start Date</label>
+      {{ form.start_date }}
+    </div>
+    <div class="form-group">
+      <label class="form-label">End Date</label>
+      {{ form.end_date }}
+    </div>
+    <button class="btn-km btn-km-primary" type="submit"><i class="fa-solid fa-chart-line"></i> Generate</button>
+    <a class="btn-glass" href="{% url 'report_export' %}?{{ request.GET.urlencode }}"><i class="fa-solid fa-file-csv"></i> Export CSV</a>
+  </form>
+</div>
+
+<section class="summary-grid">
+  {% for item in report.summary %}
+  <div class="summary-card tone-{{ item.tone }}">
+    <span>{{ item.label }}</span>
+    <strong class="text-white">{{ item.value }}</strong>
+  </div>
+  {% endfor %}
+</section>
+
+<div class="panel glass-panel">
+  <div class="panel-header">
+    <div>
+      <h3 class="panel-title">{{ report.title }}</h3>
+      <p class="panel-subtitle">{{ start|date:"d M Y" }} to {{ end|date:"d M Y" }} · {{ report.rows|length }} rows</p>
+    </div>
+    <button class="btn-glass btn-sm-km" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>{% for column in report.columns %}<th>{{ column }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for row in report.rows %}
+        <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+        {% empty %}
+        <tr><td colspan="{{ report.columns|length }}" class="text-center text-muted py-5">No records match this report and date range.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

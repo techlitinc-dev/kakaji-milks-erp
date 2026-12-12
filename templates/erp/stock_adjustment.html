@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Stock Adjustment · Kakaji Milks ERP{% endblock %}
+{% block page_title %}Stock Adjustment{% endblock %}
+{% block page_subtitle %}Add opening stock or remove damaged and expired dairy stock{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="form-card">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">Manual Stock Movement</h3>
+          <p class="panel-subtitle">Every adjustment is stored in the audit trail with user, date, quantity, and cost.</p>
+        </div>
+        <a class="btn-glass btn-sm-km" href="{% url 'product_list' %}"><i class="fa-solid fa-arrow-left"></i> Inventory</a>
+      </div>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form|crispy }}
+        <button class="btn-km btn-km-primary mt-3" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save Movement</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

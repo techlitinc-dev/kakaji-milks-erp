@@ -1,39 +1,25 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
 
+{% block title %}Sign In · Kakaji Milks ERP{% endblock %}
+{% block page_title %}Welcome Back{% endblock %}
+{% block page_subtitle %}Sign in to manage procurement, production, inventory, sales, and finance{% endblock %}
+
 {% block content %}
-<style>
-  #back {
-    background-color: #2B2D33;
-    color: #B8C6CC;
-  }
-
-  .form-control{
-    background-color: #2B2D33!important;
-    color: #B8C6CC!important;
-  }
-</style>
-
-<div class="row justify-content-center">
-  <div class="col-6">
-    <div class="card" id="back">
-      <div class="card-body">
-        <h2 class="row justify-content-center text-dark"><i class="fa fa-sign-in-alt" style="color: #B8C6CC; pointer-events: none;">&nbsp;Log In</i></h2><hr>
-        <form method="post" novalidate>
-          {% csrf_token %}
-          {{ form|crispy }}
-          <button type="submit" class="btn btn-dark mb-2">Login</button>
-          <a href="{% url 'password_reset' %}" class="btn btn-link">Forgot your password?</a>
-          </form>
-          </div>
-      </div>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <span class="auth-logo"><i class="fa-solid fa-jug-detergent"></i></span>
+    <h1>Sign in</h1>
+    <p>Enter your Kakaji Milks ERP credentials.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form|crispy }}
+      <button class="btn-km btn-km-primary w-100 mt-3" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Enter ERP</button>
+    </form>
+    <div class="d-flex justify-content-between align-items-center mt-4">
+      <a href="{% url 'password_reset' %}">Forgot password?</a>
+      <a href="{% url 'home' %}">Back to home</a>
+    </div>
   </div>
 </div>
 {% endblock %}
-
-
-
-
-
-
-

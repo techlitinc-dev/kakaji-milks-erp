@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}My Account · Kakaji Milks{% endblock %}
+{% block page_title %}Customer Portal{% endblock %}
+{% block page_subtitle %}Milk ledger, invoices, payments, and account balance{% endblock %}
+
+{% block content %}
+<section class="kpi-grid">
+  <div class="kpi-card tone-info">
+    <span class="kpi-icon"><i class="fa-solid fa-jug-detergent"></i></span>
+    <span class="kpi-label">Milk Ledger Value</span>
+    <span class="kpi-value text-white">₹ {{ milk_total|floatformat:2 }}</span>
+  </div>
+  <div class="kpi-card tone-success">
+    <span class="kpi-icon"><i class="fa-solid fa-receipt"></i></span>
+    <span class="kpi-label">Total Sales</span>
+    <span class="kpi-value text-white">₹ {{ sales_total|floatformat:2 }}</span>
+  </div>
+  <div class="kpi-card tone-primary">
+    <span class="kpi-icon"><i class="fa-solid fa-money-bill-wave"></i></span>
+    <span class="kpi-label">Payments Made</span>
+    <span class="kpi-value text-white">₹ {{ paid_total|floatformat:2 }}</span>
+  </div>
+  <div class="kpi-card {% if balance > 0 %}tone-danger{% else %}tone-success{% endif %}">
+    <span class="kpi-icon"><i class="fa-solid fa-scale-balanced"></i></span>
+    <span class="kpi-label">Current Balance</span>
+    <span class="kpi-value text-white">₹ {{ balance|floatformat:2 }}</span>
+  </div>
+</section>
+
+<div class="dashboard-grid">
+  <section class="panel glass-panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">My Milk Ledger</h3>
+        <p class="panel-subtitle">Recent milk delivery entries</p>
+      </div>
+      <a class="btn-glass btn-sm-km" href="{% url 'Customer_page' %}">Full Legacy Ledger</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>Date</th><th>Category</th><th class="text-end">Quantity</th><th class="text-end">Rate</th><th class="text-end">Total</th></tr></thead>
+        <tbody>
+          {% for entry in milk_entries %}
+          <tr>
+            <td>{{ entry.date }}</td>
+            <td>{{ entry.related_milk_category }}</td>
+            <td class="text-end">{{ entry.quantity|floatformat:2 }} L</td>
+            <td class="text-end">₹ {{ entry.price|floatformat:2 }}</td>
+            <td class="text-end">₹ {{ entry.total|floatformat:2 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No milk ledger entries are available.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel glass-panel">
+    <div class="panel-header">
+      <div>
+        <h3 class="panel-title">My Payments</h3>
+        <p class="panel-subtitle">Latest receipts and payment references</p>
+      </div>
+    </div>
+    <div class="list-stack">
+      {% for payment in payments %}
+      <div class="stack-item">
+        <div><strong class="text-white">{{ payment.method }}</strong><small>{{ payment.payment_date|date:"d M Y" }} · {{ payment.reference|default:"No reference" }}</small></div>
+        <span class="stack-value text-success">₹ {{ payment.amount|floatformat:2 }}</span>
+      </div>
+      {% empty %}
+      <div class="stack-item"><div><strong>No payments recorded</strong><small>Your receipts will appear here.</small></div></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<section class="panel glass-panel mt-4">
+  <div class="panel-header">
+    <div>
+      <h3 class="panel-title">My Invoices</h3>
+      <p class="panel-subtitle">Kakaji Milks product invoices and balances</p>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Invoice</th><th>Date</th><th>Status</th><th class="text-end">Total</th><th class="text-end">Paid</th><th class="text-end">Balance</th></tr></thead>
+      <tbody>
+        {% for sale in sales %}
+        <tr>
+          <td>{{ sale.invoice_number }}</td>
+          <td>{{ sale.sale_date|date:"d M Y" }}</td>
+          <td><span class="badge-glass {% if sale.status == 'DELIVERED' %}badge-success{% elif sale.status == 'CANCELLED' %}badge-danger{% else %}badge-info{% endif %}">{{ sale.get_status_display }}</span></td>
+          <td class="text-end">₹ {{ sale.total|floatformat:2 }}</td>
+          <td class="text-end">₹ {{ sale.paid_amount|floatformat:2 }}</td>
+          <td class="text-end {% if sale.balance > 0 %}text-warning{% else %}text-success{% endif %}">₹ {{ sale.balance|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No product invoices yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
